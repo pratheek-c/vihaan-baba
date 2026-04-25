@@ -1,185 +1,200 @@
-# 🌸 Baba Vihaan - Interactive AI Avatar
+# 🌸 Baba Vihaan — AI Spiritual Companion
 
-A production-ready web application where users interact with **Baba Vihaan**, a 10-year-old cute girl who gives gentle spiritual advice in a warm, innocent, and calming tone.
+An interactive web app featuring **Baba Vihaan**, a 10-year-old girl who offers gentle, warm spiritual guidance. Talk to her by text or voice, watch her 3D avatar respond with lip-sync animations, and hear her speak through AI-generated audio.
+
+**Live:** [baba-vihaan-app.pages.dev](https://baba-vihaan-app.pages.dev)
+
+---
 
 ## ✨ Features
 
-- **3D Avatar** — Procedurally generated anime-style girl avatar with React Three Fiber
-- **Idle Animation** — Subtle breathing, blinking, head bobbing
-- **Talking Animation** — Mouth movement synced to audio amplitude
-- **Greeting** — Auto-speaks on first load
-- **Text Chat** — Type messages to interact
+- **3D Avatar** — Procedural React Three Fiber avatar (bald head, saffron robes, tilak, mala beads)
+- **Idle Animations** — Breathing, blinking, gentle head bob
+- **Lip Sync** — Mouth movement driven by real-time audio amplitude
+- **Greeting** — Auto-speaks a welcome message on first load
+- **Text Chat** — Responsive desktop panel + mobile slide-up sheet
 - **Voice Input** — Microphone via Web Speech API
-- **AI Responses** — Cloudflare Workers AI (Llama 3.1 8B)
-- **Text-to-Speech** — Workers AI TTS with browser fallback
-- **Spiritual UI** — Soft purple, blue, gold theme with sparkle particles
+- **AI Responses** — Cloudflare Workers AI (Llama 3.1 8B Instruct)
+- **Text-to-Speech** — Workers AI TTS (`@cf/myshell-ai/melotts`) with browser fallback
+- **Fully Cloudflare** — Frontend on Pages, AI backend on Workers
+
+---
 
 ## 🛠 Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS |
+|-------|------------|
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS 3 |
 | 3D Rendering | React Three Fiber, Three.js, @react-three/drei |
-| Backend | Cloudflare Workers |
-| AI | Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct`) |
-| TTS | Cloudflare Workers AI (`@cf/microsoft/speecht5_tts`) + Browser fallback |
+| AI Backend | Cloudflare Workers (Hono-style fetch handler) |
+| LLM | `@cf/meta/llama-3.1-8b-instruct` |
+| TTS | `@cf/myshell-ai/melotts` + Browser Speech API fallback |
 | Runtime | Bun |
+| Hosting | Cloudflare Pages (frontend) + Cloudflare Workers (API) |
+
+---
 
 ## 📁 Project Structure
 
 ```
 mock-vihaan/
-├── app/
-│   ├── components/
-│   │   ├── Avatar.tsx          # 3D avatar with React Three Fiber
-│   │   ├── Chat.tsx            # Chat message display
-│   │   ├── MicInput.tsx        # Voice input button
-│   │   └── AudioPlayer.tsx     # TTS playback + amplitude analysis
-│   ├── lib/
-│   │   ├── chat.ts             # API communication
-│   │   ├── audio.ts            # Audio playback utilities
-│   │   └── speech.ts           # Speech recognition utilities
-│   ├── globals.css             # Global styles
-│   ├── layout.tsx              # Root layout
-│   └── page.tsx                # Main application page
-├── worker/
+├── frontend/                      # React + Vite app
 │   ├── src/
-│   │   └── index.ts            # Cloudflare Worker (AI + TTS)
-│   ├── package.json
-│   └── wrangler.jsonc          # Worker configuration
-├── public/
-│   └── avatar-face.png         # Avatar face texture
-├── .env.local                  # Environment variables
-└── package.json
+│   │   ├── App.tsx                # Root component — layout, state, chat logic
+│   │   ├── main.tsx               # Entry point
+│   │   ├── index.css              # Global styles + Tailwind
+│   │   ├── components/
+│   │   │   ├── Avatar.tsx         # 3D avatar (React Three Fiber)
+│   │   │   ├── Chat.tsx           # Message list component
+│   │   │   ├── MicInput.tsx       # Voice input button
+│   │   │   └── AudioPlayer.tsx    # TTS playback + amplitude analysis
+│   │   └── lib/
+│   │       ├── chat.ts            # Calls the AI worker API
+│   │       ├── audio.ts           # Web Audio utilities + WAV wrapping
+│   │       └── speech.ts          # Web Speech API wrapper
+│   ├── public/
+│   │   └── avatar-face.png
+│   ├── index.html
+│   ├── vite.config.ts
+│   ├── tailwind.config.js
+│   ├── tsconfig.json
+│   └── package.json
+│
+└── worker/                        # Cloudflare AI Worker
+    ├── src/
+    │   └── index.ts               # Chat + TTS endpoints, CORS, Baba Vihaan persona
+    ├── wrangler.jsonc             # Worker config with AI binding
+    └── package.json
 ```
 
-## 🚀 Setup & Run
+---
+
+## 🚀 Local Development
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) installed (`curl -fsSL https://bun.sh/install | bash`)
+- [Bun](https://bun.sh) — `curl -fsSL https://bun.sh/install | bash`
 - Cloudflare account with Workers AI enabled
+- Logged into Wrangler — `bunx wrangler login`
 
-### 1. Install Frontend Dependencies
-
-```bash
-cd mock-vihaan
-bun install
-```
-
-### 2. Install Worker Dependencies
+### 1. Start the AI Worker
 
 ```bash
 cd worker
 bun install
-cd ..
-```
-
-### 3. Authenticate Wrangler
-
-```bash
-bunx wrangler login
-```
-
-### 4. Start the Worker (Backend)
-
-```bash
-cd worker
 bunx wrangler dev --remote
 ```
 
-> ⚠️ `--remote` is required — Workers AI doesn't work with local dev
+> `--remote` is required — Workers AI only runs on Cloudflare's infrastructure.
 
-The worker runs at `http://localhost:8787`
+Worker runs at `http://localhost:8787`
 
-### 5. Start the Frontend (in a new terminal)
+### 2. Configure Frontend Environment
 
-```bash
-cd mock-vihaan
-bun dev
+Create `frontend/.env.local`:
+
+```env
+VITE_WORKER_URL=http://localhost:8787
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+### 3. Start the Frontend
 
-## ☁️ Cloudflare Deployment
+```bash
+cd frontend
+bun install
+bun run dev
+```
 
-### Deploy the Worker
+Open [http://localhost:5173](http://localhost:5173)
+
+---
+
+## ☁️ Deployment
+
+### Deploy AI Worker
 
 ```bash
 cd worker
 bunx wrangler deploy
 ```
 
-Note the deployed URL (e.g., `https://baba-vihaan-worker.<your-subdomain>.workers.dev`)
+Deploys to `https://baba-vihaan-worker.<your-subdomain>.workers.dev`
 
-### Update Frontend Environment
-
-Update `.env.local`:
-
-```env
-NEXT_PUBLIC_WORKER_URL=https://baba-vihaan-worker.<your-subdomain>.workers.dev
-```
-
-### Deploy Frontend
-
-The Next.js frontend can be deployed to Vercel, Cloudflare Pages, or any Node.js host:
+### Deploy Frontend to Cloudflare Pages
 
 ```bash
+cd frontend
 bun run build
-bun start
+bunx wrangler pages deploy dist --project-name baba-vihaan-app --branch main
 ```
 
-## 🔧 Environment Variables
+> On first deploy, create the Pages project:
+> ```bash
+> bunx wrangler pages project create baba-vihaan-app --production-branch main
+> ```
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `NEXT_PUBLIC_WORKER_URL` | Cloudflare Worker URL | `http://localhost:8787` |
+---
 
 ## 📡 API Reference
 
-### POST /api/chat
+### `POST /api/chat`
 
 **Request:**
-
 ```json
 {
-  "message": "Tell me about happiness",
+  "message": "What is true happiness?",
   "history": [
-    { "role": "user", "content": "Hello" },
-    { "role": "assistant", "content": "Hello dear! 🌸" }
+    { "role": "user", "content": "Hello!" },
+    { "role": "assistant", "content": "Namaste! 🌸 I'm Baba Vihaan." }
   ]
 }
 ```
 
 **Response:**
-
 ```json
 {
-  "text": "Happiness is like a little butterfly, dear! 🦋 When you chase it, it flies away. But when you sit quietly and enjoy the sunshine, it comes and sits on your shoulder! Isn't that magical?",
-  "audio": "<base64-encoded-audio-or-null>"
+  "text": "Happiness is like a butterfly, dear! 🦋 When you chase it, it flies away...",
+  "audio": "<base64-encoded-wav | empty string>"
 }
 ```
 
-## 🎨 Avatar Details
+---
 
-The avatar is a **procedural 3D model** built entirely from Three.js primitives:
+## 🎨 Avatar Design
 
-- **Head**: Sphere with skin-toned material
-- **Hair**: Clustered purple spheres (anime style)
-- **Eyes**: Large anime-style with iris, pupil, and highlight
-- **Mouth**: Animated via scale (amplitude-driven)
-- **Blush**: Semi-transparent pink cheek spheres
-- **Body**: Upper torso with clothing
-- **Accessories**: Golden flower hair pin
-- **Particles**: Floating gold sparkle particles
+Fully procedural — zero external GLB/GLTF files. Built with Three.js primitives:
+
+| Feature | Detail |
+|---------|--------|
+| Skin | Warm Indian brown (`#C17843`) |
+| Head | Bald sphere |
+| Tilak | White vertical stripe on forehead |
+| Robes | Saffron-orange draped geometry (`#E8701A`) |
+| Mala | Torus ring of beads around neck |
+| Earrings | Small gold torus rings |
+| Eyes | Large dark irises with white highlights |
+| Mouth | Amplitude-driven scale animation for lip sync |
+
+---
+
+## 🔧 Environment Variables
+
+| Variable | Where | Description |
+|----------|-------|-------------|
+| `VITE_WORKER_URL` | `frontend/.env.local` | Worker URL for local dev |
+
+> In production, the worker URL is hardcoded in `frontend/src/lib/chat.ts` and falls back to `process.env.NEXT_PUBLIC_WORKER_URL` (Vite exposes as `import.meta.env.VITE_WORKER_URL`).
+
+---
 
 ## ⚠️ Notes
 
-- Use **bun** and **bunx** only (no npm/yarn)
-- Worker requires `--remote` flag for AI inference
-- Browser TTS is used as fallback if Workers AI TTS fails
-- Speech recognition requires HTTPS in production (or localhost)
-- The avatar is procedural — no external GLB files needed
+- Use **`bun`** / **`bunx`** only — no npm or yarn
+- Workers AI TTS returns raw PCM; the app wraps it in a WAV header before playback
+- Speech recognition requires HTTPS in production (or `localhost`)
+- The worker must be deployed before the frontend in a fresh setup
+
+---
 
 ## 📜 License
 
